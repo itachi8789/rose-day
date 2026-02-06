@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>For Minu 🌹</title>
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500&display=swap" rel="stylesheet">
     <style>
@@ -19,11 +19,9 @@
             font-family: 'Quicksand', sans-serif; display: flex;
             justify-content: center; align-items: center; 
             transition: background 1s ease;
-            /* Critical for Android: Stops pull-to-refresh and gesture navigation interference */
-            touch-action: none;
-            overscroll-behavior: none;
         }
 
+        /* 2. Big Faded Rose Background */
         body.final-bg::before {
             content: '🌹';
             position: fixed;
@@ -65,10 +63,12 @@
             padding: 15px 30px; font-size: 1.2rem; background: var(--rose-red); color: white;
             border: none; border-radius: 50px; cursor: pointer; touch-action: none;
             position: absolute; z-index: 1001; 
+            /* FLICKERY FLASH SPEED: Zero transition for instant teleport */
             transition: none !important; 
             box-shadow: 0 5px 20px rgba(208, 0, 0, 0.5);
         }
 
+        /* Flicker/Shake animation for the button when it moves */
         .flicker { animation: btnGlitch 0.05s linear; }
         @keyframes btnGlitch { 
             0% { transform: translate(2px, 2px); opacity: 0.8; }
@@ -168,11 +168,8 @@
             const t = document.createElement('div');
             t.className = 'tease-text';
             t.innerText = teasePhrases[count % teasePhrases.length];
-            // Screen-aware tease placement
-            const maxX = (window.visualViewport ? window.visualViewport.width : window.innerWidth) - 120;
-            const safeX = Math.min(Math.max(20, x), maxX);
-            t.style.left = safeX + 'px';
-            t.style.top = Math.max(y - 50, 50) + 'px';
+            t.style.left = (x - 40) + 'px';
+            t.style.top = (y - 20) + 'px';
             document.body.appendChild(t);
             setTimeout(() => t.remove(), 700);
         }
@@ -185,43 +182,24 @@
             const clickY = e.clientY || (e.touches ? e.touches[0].clientY : window.innerHeight/2);
             spawnTease(clickX, clickY);
 
+            // Flicker effect on move
             btn.classList.add('flicker');
             setTimeout(() => btn.classList.remove('flicker'), 50);
 
-            // THE ANDROID CHROME FIX: Using Visual Viewport for absolute glass tracking
-            const vv = window.visualViewport || { width: window.innerWidth, height: window.innerHeight, offsetLeft: 0, offsetTop: 0 };
-            
-            const btnW = btn.offsetWidth;
-            const btnH = btn.offsetHeight;
-            const padding = 50; // Larger padding so it doesn't hug the edges/address bar
-
-            const maxX = vv.width - btnW - padding;
-            const maxY = vv.height - btnH - padding;
-
-            const randomX = vv.offsetLeft + Math.max(padding, Math.floor(Math.random() * maxX));
-            const randomY = vv.offsetTop + Math.max(padding, Math.floor(Math.random() * maxY));
-            
-            btn.style.left = randomX + 'px';
-            btn.style.top = randomY + 'px';
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight);
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
             btn.style.position = 'fixed';
             count++;
         }
 
-        function handleInteraction(e) {
-            if (e.cancelable) e.preventDefault();
-            if (count < maxEscapes) {
-                moveButton(e);
-            } else {
-                triggerReveal();
-            }
-        }
-
-        // Essential for Android Chrome instant response
-        btn.addEventListener('touchstart', handleInteraction, { passive: false });
-        btn.onclick = handleInteraction;
+        // Logic to move the button even when the mouse/finger just gets CLOSE (Making it 50x harder)
+        btn.onmouseover = (e) => { if (count < maxEscapes) moveButton(e); };
+        btn.onclick = (e) => { if (count < maxEscapes) moveButton(e); else triggerReveal(); };
+        btn.ontouchstart = (e) => { e.preventDefault(); if (count < maxEscapes) moveButton(e); else triggerReveal(); };
 
         function triggerReveal() {
-            if(isRevealed) return;
             flash.style.display = 'block'; flash.style.opacity = '1';
             setTimeout(() => {
                 flash.style.opacity = '0';
@@ -245,8 +223,7 @@
             }
         }
 
-        function handleHeartClick(e) {
-            if (e && e.cancelable) e.preventDefault();
+        function handleHeartClick() {
             heartGift.style.display = 'none';
             extraNote.style.display = 'flex';
             waxSeal.style.display = 'flex';
@@ -254,7 +231,7 @@
         }
 
         heartGift.onclick = handleHeartClick;
-        heartGift.addEventListener('touchstart', handleHeartClick, { passive: false });
+        heartGift.ontouchstart = (e) => { e.preventDefault(); handleHeartClick(); };
 
         waxSeal.onclick = () => {
             showGold = true;
