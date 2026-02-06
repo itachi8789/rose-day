@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>For Minu 🌹</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rose-red: #d00000;
+            --gold: #ffd700;
+            --handwritten-font: 'Dancing Script', cursive;
+        }
+
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden; 
+            background: radial-gradient(at 0% 0%, #fff0f3 0%, #ffccd5 50%, #ffafcc 100%);
+            font-family: 'Quicksand', sans-serif; display: flex;
+            justify-content: center; align-items: center; 
+            transition: background 1s ease;
+            /* Critical for Android: Stops pull-to-refresh and gesture navigation interference */
+            touch-action: none;
+            overscroll-behavior: none;
+        }
+
+        body.final-bg::before {
+            content: '🌹';
+            position: fixed;
+            font-size: 80vh;
+            opacity: 0.1;
+            z-index: 0;
+            filter: blur(5px);
+            pointer-events: none;
+            display: none;
+            left: 50%; top: 50%; transform: translate(-50%, -50%);
+        }
+        body.final-bg {
+            background: radial-gradient(circle at center, #800e13 0%, #4a0404 40%, #000000 100%) !important;
+        }
+        body.final-bg::before { display: block; }
+
+        .petal { position: fixed; top: -10%; z-index: 1; pointer-events: none; animation: fall linear forwards; }
+        .sparkle { position: fixed; pointer-events: none; z-index: 999; font-size: 1.2rem; animation: fadeOut 1s forwards; }
+        @keyframes fadeOut { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translateY(-20px) scale(1.5); } }
+
+        .tease-text {
+            position: fixed; pointer-events: none; color: var(--rose-red);
+            font-weight: bold; font-size: 1.2rem; z-index: 1002;
+            animation: teaseFloat 0.7s ease-out forwards;
+        }
+        @keyframes teaseFloat { 0% { opacity: 1; transform: scale(0.5); } 100% { opacity: 0; transform: translateY(-60px) scale(1.4); } }
+
+        #flash { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 2000; display: none; opacity: 0; pointer-events: none; }
+
+        .container {
+            position: relative; z-index: 10; text-align: center; width: 85%; max-width: 400px;
+            padding: 30px 20px; background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(20px); border-radius: 30px; border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.5s ease;
+        }
+        .container.revealed { background: rgba(0, 0, 0, 0.85); color: white; border: 1px solid rgba(255, 255, 255, 0.1); transform: scale(1.05); }
+
+        #catchBtn {
+            padding: 15px 30px; font-size: 1.2rem; background: var(--rose-red); color: white;
+            border: none; border-radius: 50px; cursor: pointer; touch-action: none;
+            position: absolute; z-index: 1001; 
+            transition: none !important; 
+            box-shadow: 0 5px 20px rgba(208, 0, 0, 0.5);
+        }
+
+        .flicker { animation: btnGlitch 0.05s linear; }
+        @keyframes btnGlitch { 
+            0% { transform: translate(2px, 2px); opacity: 0.8; }
+            50% { transform: translate(-2px, -2px); opacity: 1; }
+            100% { transform: translate(0); }
+        }
+
+        #finalContent { display: none; width: 100%; }
+        .message-text { font-family: var(--handwritten-font); font-size: 2.8rem; margin: 10px 0; color: white; }
+        .signature { font-family: var(--handwritten-font); font-size: 1.3rem; text-align: right; display: block; color: #ffccd5; opacity: 0; margin-bottom: 10px; }
+
+        #heartGift {
+            display: none; font-size: 3.5rem; cursor: pointer; margin: 20px auto;
+            background: none; border: none; animation: pulse 1.2s infinite;
+            position: relative; z-index: 9999; pointer-events: auto;
+        }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); filter: drop-shadow(0 0 15px red); } }
+
+        #extraNote { display: none; align-items: center; justify-content: center; gap: 15px; margin-top: 20px; animation: slideIn 1s forwards; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .uploaded-pic { width: 85px; height: 85px; border-radius: 12px; border: 2px solid white; object-fit: cover; }
+        .note-text { font-family: var(--handwritten-font); font-size: 1.5rem; color: #ffccd5; text-align: left; line-height: 1.2; }
+
+        #waxSeal {
+            display: none; margin: 25px auto 0; width: 55px; height: 55px;
+            background: #9d0208; border-radius: 50%; border: 3px solid #6a040f;
+            cursor: pointer; align-items: center; justify-content: center;
+            font-size: 1.6rem; color: #ffb703; position: relative; z-index: 9999;
+        }
+        #secretPromise { display: none; font-family: var(--handwritten-font); font-size: 1.2rem; color: var(--gold); margin-top: 15px; animation: fadeIn 1s forwards; }
+
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body id="body">
+
+    <div id="flash"></div>
+
+    <div class="container" id="mainBox">
+        <div id="gameArea">
+            <h1 style="font-family: var(--handwritten-font); color: var(--rose-red); font-size: 2.2rem;">Catch it, Minu! 🌹</h1>
+            <div style="height: 60px; display: flex; justify-content: center; align-items: center;">
+                <button id="catchBtn">Catch Me!</button>
+            </div>
+        </div>
+
+        <div id="finalContent">
+            <span style="font-size: 3rem;">🌹</span>
+            <div id="typingMessage" class="message-text"></div>
+            <span class="signature" id="sig">By love Kittu</span>
+            <button id="heartGift">💝</button>
+            <div id="extraNote">
+                <img src="PHOTO-2026-02-06-22-31-47.jpg" alt="Memory" class="uploaded-pic">
+                <div class="note-text">You caught my heart! <br>✨ Happy Rose Day! ✨</div>
+            </div>
+            <div id="waxSeal">K</div>
+            <div id="secretPromise">"My heart is officially yours, forever."</div>
+        </div>
+    </div>
+
+    <script>
+        const btn = document.getElementById('catchBtn');
+        const mainBox = document.getElementById('mainBox');
+        const body = document.getElementById('body');
+        const flash = document.getElementById('flash');
+        const typingMessage = document.getElementById('typingMessage');
+        const heartGift = document.getElementById('heartGift');
+        const extraNote = document.getElementById('extraNote');
+        const waxSeal = document.getElementById('waxSeal');
+        const secretPromise = document.getElementById('secretPromise');
+        const sig = document.getElementById('sig');
+        
+        let count = 0;
+        const maxEscapes = 10; 
+        let isRevealed = false;
+        let showGold = false;
+
+        const teasePhrases = [
+            "Nice try, Minu! 💨", "Too slow! 😜", "Focus! 🔥", "Almost! 🤏", 
+            "Hehe! ✨", "A for effort! 🐢", "Try again! 🌹", "Speed up! ⚡",
+            "Flash! 💨", "Last one! ❤️"
+        ];
+
+        function createSparkle(x, y) {
+            if(!isRevealed) return;
+            const s = document.createElement('div');
+            s.className = 'sparkle';
+            s.innerHTML = showGold ? '✨' : '❤️';
+            s.style.left = x + 'px'; s.style.top = y + 'px';
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 1000);
+        }
+
+        function spawnTease(x, y) {
+            const t = document.createElement('div');
+            t.className = 'tease-text';
+            t.innerText = teasePhrases[count % teasePhrases.length];
+            // Screen-aware tease placement
+            const maxX = (window.visualViewport ? window.visualViewport.width : window.innerWidth) - 120;
+            const safeX = Math.min(Math.max(20, x), maxX);
+            t.style.left = safeX + 'px';
+            t.style.top = Math.max(y - 50, 50) + 'px';
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 700);
+        }
+
+        document.addEventListener('mousemove', (e) => createSparkle(e.pageX, e.pageY));
+        document.addEventListener('touchstart', (e) => createSparkle(e.touches[0].pageX, e.touches[0].pageY));
+
+        function moveButton(e) {
+            const clickX = e.clientX || (e.touches ? e.touches[0].clientX : window.innerWidth/2);
+            const clickY = e.clientY || (e.touches ? e.touches[0].clientY : window.innerHeight/2);
+            spawnTease(clickX, clickY);
+
+            btn.classList.add('flicker');
+            setTimeout(() => btn.classList.remove('flicker'), 50);
+
+            // THE ANDROID CHROME FIX: Using Visual Viewport for absolute glass tracking
+            const vv = window.visualViewport || { width: window.innerWidth, height: window.innerHeight, offsetLeft: 0, offsetTop: 0 };
+            
+            const btnW = btn.offsetWidth;
+            const btnH = btn.offsetHeight;
+            const padding = 50; // Larger padding so it doesn't hug the edges/address bar
+
+            const maxX = vv.width - btnW - padding;
+            const maxY = vv.height - btnH - padding;
+
+            const randomX = vv.offsetLeft + Math.max(padding, Math.floor(Math.random() * maxX));
+            const randomY = vv.offsetTop + Math.max(padding, Math.floor(Math.random() * maxY));
+            
+            btn.style.left = randomX + 'px';
+            btn.style.top = randomY + 'px';
+            btn.style.position = 'fixed';
+            count++;
+        }
+
+        function handleInteraction(e) {
+            if (e.cancelable) e.preventDefault();
+            if (count < maxEscapes) {
+                moveButton(e);
+            } else {
+                triggerReveal();
+            }
+        }
+
+        // Essential for Android Chrome instant response
+        btn.addEventListener('touchstart', handleInteraction, { passive: false });
+        btn.onclick = handleInteraction;
+
+        function triggerReveal() {
+            if(isRevealed) return;
+            flash.style.display = 'block'; flash.style.opacity = '1';
+            setTimeout(() => {
+                flash.style.opacity = '0';
+                document.getElementById('gameArea').style.display = 'none';
+                document.getElementById('finalContent').style.display = 'block';
+                mainBox.classList.add('revealed');
+                isRevealed = true;
+                body.classList.add('final-bg');
+                typeWriter("Happy Rose Day, Minu", 0);
+            }, 150);
+        }
+
+        function typeWriter(text, i) {
+            if (i < text.length) {
+                typingMessage.innerHTML += text.charAt(i);
+                setTimeout(() => typeWriter(text, i + 1), 100);
+            } else {
+                sig.style.opacity = '1';
+                heartGift.style.display = 'block';
+                setInterval(() => createPetal('🌹'), 600);
+            }
+        }
+
+        function handleHeartClick(e) {
+            if (e && e.cancelable) e.preventDefault();
+            heartGift.style.display = 'none';
+            extraNote.style.display = 'flex';
+            waxSeal.style.display = 'flex';
+            for(let i=0; i<60; i++) setTimeout(() => createPetal('🌹'), i * 30);
+        }
+
+        heartGift.onclick = handleHeartClick;
+        heartGift.addEventListener('touchstart', handleHeartClick, { passive: false });
+
+        waxSeal.onclick = () => {
+            showGold = true;
+            secretPromise.style.display = 'block';
+            for(let i=0; i<30; i++) setTimeout(() => createPetal('✨'), i * 50);
+        };
+
+        function createPetal(symbol) {
+            const p = document.createElement('div');
+            p.className = 'petal';
+            p.innerHTML = symbol;
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            p.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 5000);
+        }
+    </script>
+</body>
+</html>
